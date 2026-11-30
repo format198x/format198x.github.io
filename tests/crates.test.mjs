@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { groupCrates, makerOf, toCrate } from '../src/lib/crates.ts';
+import { groupCrates, makerOf, parseLevels, toCrate, withLevels } from '../src/lib/crates.ts';
 
 const api = (name, extra = {}) => ({
   name,
@@ -43,4 +43,22 @@ test('shows the newest stable version and links docs.rs when no docs URL is set'
   assert.equal(crate.docs, 'https://docs.rs/format198x-tzx');
   assert.equal(crate.registry, 'https://crates.io/crates/format198x-tzx');
   assert.equal(toCrate(api('format198x-tzx', { max_stable_version: '0.1.5' })).version, '0.1.5');
+});
+
+test('reads levels.json and refuses a malformed one', () => {
+  const levels = parseLevels({
+    crates: { 'format198x-tzx': { level: 0 }, 'format198x-commodore-amiga-adf': { level: 2 } },
+  });
+  assert.deepEqual(levels.get('format198x-commodore-amiga-adf'), { level: 2, name: 'grounded' });
+  assert.throws(() => parseLevels({}), /no "crates"/);
+  assert.throws(() => parseLevels({ crates: {} }), /no crates/);
+  assert.throws(() => parseLevels({ crates: { 'format198x-tzx': { level: 4 } } }), /0 to 3/);
+  assert.throws(() => parseLevels({ crates: { 'format198x-tzx': {} } }), /0 to 3/);
+});
+
+test('a crate newer than levels.json shows no level', () => {
+  const levels = parseLevels({ crates: { 'format198x-tzx': { level: 1 } } });
+  const [tzx, fresh] = withLevels([toCrate(api('format198x-tzx')), toCrate(api('format198x-new'))], levels);
+  assert.deepEqual(tzx.level, { level: 1, name: 'witnessed' });
+  assert.equal(fresh.level, undefined);
 });

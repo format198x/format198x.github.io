@@ -2,12 +2,18 @@
 // A failed or empty fetch throws, so the build fails and the deployed list
 // stays as it was rather than being replaced by an empty one.
 
+export interface Level {
+  level: number;
+  name: string;
+}
+
 export interface Crate {
   name: string;
   version: string;
   description: string;
   docs: string;
   registry: string;
+  level?: Level;
 }
 
 export interface Group {
@@ -29,6 +35,8 @@ interface ApiPage {
 }
 
 const PREFIX = 'format198x-';
+const LEVELS = 'https://raw.githubusercontent.com/format198x/format198x/main/levels.json';
+const LEVEL_NAMES = ['graduated', 'witnessed', 'grounded', 'stable'];
 const API = 'https://crates.io/api/v1/crates';
 const USER_AGENT = 'format198x.github.io site build (https://github.com/format198x/format198x.github.io)';
 
@@ -105,4 +113,40 @@ export async function fetchCrates(): Promise<Crate[]> {
     throw new Error('crates.io returned no format198x- crates; refusing to publish an empty list');
   }
   return found;
+}
+
+// Each crate's evidence level, from the workspace's levels.json
+// (decisions/format-maturity-levels.md). A missing or malformed file throws,
+// as a failed crates.io fetch does, so the deployed page keeps its last good
+// levels rather than showing none.
+export function parseLevels(json: unknown): Map<string, Level> {
+  const crates = (json as { crates?: unknown })?.crates;
+  if (typeof crates !== 'object' || crates === null) {
+    throw new Error('levels.json has no "crates" object');
+  }
+  const levels = new Map<string, Level>();
+  for (const [name, entry] of Object.entries(crates)) {
+    const level = (entry as { level?: unknown })?.level;
+    if (typeof level !== 'number' || !Number.isInteger(level) || level < 0 || level >= LEVEL_NAMES.length) {
+      throw new Error(`levels.json: ${name} has no level from 0 to 3`);
+    }
+    levels.set(name, { level, name: LEVEL_NAMES[level] });
+  }
+  if (levels.size === 0) {
+    throw new Error('levels.json lists no crates');
+  }
+  return levels;
+}
+
+export async function fetchLevels(): Promise<Map<string, Level>> {
+  const response = await fetch(LEVELS, { headers: { 'User-Agent': USER_AGENT } });
+  if (!response.ok) {
+    throw new Error(`levels.json answered ${response.status}`);
+  }
+  return parseLevels(await response.json());
+}
+
+// A crate newer than levels.json has no level yet; it shows none.
+export function withLevels(crates: Crate[], levels: Map<string, Level>): Crate[] {
+  return crates.map((crate) => ({ ...crate, level: levels.get(crate.name) }));
 }
