@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "prebuild": "npm run ui:fetch",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

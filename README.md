@@ -1,8 +1,14 @@
 # format198x.github.io
 
-The Format198x site. A skeleton: a wordmark, a sentence, and the shared kit
-wired up — so the name has somewhere to point and the identity is applied from
-the start rather than retrofitted.
+The Format198x site: a wordmark, a sentence, and the list of published
+crates, grouped by maker. The list is read from crates.io when the site
+builds (`src/lib/crates.ts`), and a daily scheduled build picks up new
+releases. If crates.io fails or returns no crates, the build fails, so the
+deployed list stays as it was rather than going empty.
+
+A new maker needs a line in `MAKERS` in `src/lib/crates.ts` to show its full
+name; until then its heading is the crate name's first segment, capitalised.
+`npm test` covers the grouping.
 
 Live. A format graduates here from the project that first needed it, once it has a standalone consumer.
 
