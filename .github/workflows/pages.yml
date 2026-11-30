@@ -2,12 +2,15 @@ name: Pages
 
 # Builds the site and deploys it to GitHub Pages with the workflow every 198x
 # site shares (stevehill1981/198x-workflows). Pull requests build and check
-# without deploying.
+# without deploying. The crate list is read from crates.io at build time, so a
+# daily build picks up new releases.
 on:
   pull_request:
   push:
     branches:
       - main
+  schedule:
+    - cron: '37 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,3 +26,5 @@ jobs:
   pages:
     name: Pages
     uses: stevehill1981/198x-workflows/.github/workflows/pages-astro.yml@v1
+    with:
+      check-command: npm test
