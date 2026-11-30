@@ -122,6 +122,30 @@ p { max-width: var(--h-measure); margin: 0; }
   color: var(--h-ink-muted);
 }
 
+.levels-key {
+  font-size: var(--h-text-small);
+  line-height: var(--h-lh-small);
+  color: var(--h-ink-muted);
+  margin: 0;
+}
+
+.level {
+  font-family: var(--h-font-mono);
+  font-size: var(--h-text-micro);
+  line-height: var(--h-lh-micro);
+  color: var(--h-ink-muted);
+  border: 1px solid var(--h-line);
+  border-radius: 999px;
+  padding: 0 var(--h-space-2);
+}
+
+.level-1,
+.level-2,
+.level-3 {
+  color: var(--h-accent-ink);
+  border-color: var(--h-accent);
+}
+
 .description {
   font-size: var(--h-text-small);
   line-height: var(--h-lh-small);

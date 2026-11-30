@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Plate from '@198x-ui/components/Plate.astro';
-import { fetchCrates, groupCrates } from '../lib/crates';
+import { fetchCrates, fetchLevels, groupCrates, withLevels } from '../lib/crates';
 
-const crates = await fetchCrates();
+const crates = withLevels(await fetchCrates(), await fetchLevels());
 const groups = groupCrates(crates);
 ---
 
@@ -16,6 +16,11 @@ const groups = groupCrates(crates);
 
     <section class="crates" aria-labelledby="crates-heading">
       <h2 id="crates-heading">Crates</h2>
+      <p class="levels-key">
+        Each crate shows its evidence level: <strong>0 graduated</strong>; <strong>1 witnessed</strong>{' '}by an
+        independent implementation; <strong>2 grounded</strong>{' '}in period software and real media;{' '}
+        <strong>3 stable</strong>.{' '}<a href="https://github.com/format198x/format198x/blob/main/decisions/format-maturity-levels.md">What each level takes</a>.
+      </p>
       {groups.map((group) => (
         <section class="maker" aria-label={group.maker}>
           <h3>{group.maker}</h3>
@@ -25,6 +30,9 @@ const groups = groupCrates(crates);
                 <p class="crate-name">
                   <a href={crate.registry}><code>{crate.name}</code></a>
                   <span class="version">{crate.version}</span>
+                  {crate.level && (
+                    <span class={`level level-${crate.level.level}`}>level {crate.level.level} · {crate.level.name}</span>
+                  )}
                 </p>
                 {crate.description && <p class="description">{crate.description}</p>}
                 <p class="links"><a href={crate.docs}>Documentation</a></p>
