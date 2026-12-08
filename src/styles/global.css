@@ -1,6 +1,10 @@
 /* Everything here comes from the kit's tokens. A skeleton should not be
    inventing values that family-visual-identity.md already fixes. */
 
+/* The whole sheet sits in a layer below the kit's components, so a bare `a`
+ * or `:focus-visible` rule here cannot restyle the shared masthead. The order
+ * is fixed in BaseLayout's first <style>. */
+@layer base {
 * { box-sizing: border-box; }
 
 body {
@@ -20,8 +24,6 @@ main {
   padding: var(--h-space-24) var(--h-inset) var(--h-space-16);
   display: flex;
   flex-direction: column;
-  /* Without this the plate, an inline-flex flex item, stretches to the full
-     column width and its lift traces an empty box beside the mark. */
   align-items: flex-start;
   gap: var(--h-space-6);
 }
@@ -163,3 +165,4 @@ footer {
 
 a { color: var(--h-accent-ink); }
 a:focus-visible { outline: 2px solid var(--h-accent); outline-offset: 3px; }
+}
